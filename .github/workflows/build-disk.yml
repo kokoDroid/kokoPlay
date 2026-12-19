@@ -176,25 +176,28 @@ jobs:
               --output-dir /output \
               bootc-generic-iso
               
-      - name: Inspect Anaconda bootc source
+      - name: Extract Anaconda bootc implementation
         shell: bash
         run: |
           set -euo pipefail
 
           IMAGE="localhost/kokoplay-iso-installer:latest"
 
-          echo "=== Files from Anaconda core ==="
-          sudo podman run --rm "$IMAGE" \
-            bash -c "rpm -ql anaconda-core | grep -Ei 'bootc|rpm_ostree|installation.py' || true"
+          sudo podman run --rm "$IMAGE" bash -c '
+            BASE=/usr/lib64/python3.15/site-packages/pyanaconda/modules
 
-          echo "=== Files from Anaconda image dependencies ==="
-          sudo podman run --rm "$IMAGE" \
-            bash -c "rpm -ql anaconda-install-img-deps | grep -Ei 'bootc|rpm_ostree|installation.py' || true"
+            echo "========== DeployBootcTask =========="
+            sed -n "700,920p" \
+              "$BASE/payloads/payload/rpm_ostree/installation.py"
 
-          echo "=== Find bootc installation implementation ==="
-          sudo podman run --rm "$IMAGE" \
-            bash -c "grep -R -n -E 'DeployBootcTask|_parse_bootc_output|bootc install to-filesystem' /usr/lib/python*/site-packages /usr/lib64/python*/site-packages 2>/dev/null || true"
+            echo "========== Payload installation =========="
+            sed -n "90,150p" \
+              "$BASE/payloads/payload/rpm_ostree/rpm_ostree.py"
 
+            echo "========== Bootc source handler =========="
+            sed -n "1,260p" \
+              "$BASE/payloads/source/bootc/bootc.py"
+          '
 
       - name: Generate SHA256 checksums
         shell: bash
