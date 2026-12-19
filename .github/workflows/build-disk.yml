@@ -176,36 +176,25 @@ jobs:
               --output-dir /output \
               bootc-generic-iso
               
-      - name: Inspect Anaconda bootc implementation
+      - name: Inspect Anaconda bootc source
         shell: bash
         run: |
           set -euo pipefail
 
-          echo "=== Installed packages ==="
-          sudo podman run --rm \
-            localhost/kokoplay-iso-installer:latest \
-            rpm -qa | grep -Ei 'anaconda|bootc|kickstart' | sort
+          IMAGE="localhost/kokoplay-iso-installer:latest"
 
-          echo "=== Anaconda bootc-related files ==="
-          sudo podman run --rm \
-            localhost/kokoplay-iso-installer:latest \
-            bash -c "rpm -ql anaconda | grep -Ei 'bootc|kickstart' || true"
+          echo "=== Files from Anaconda core ==="
+          sudo podman run --rm "$IMAGE" \
+            bash -c "rpm -ql anaconda-core | grep -Ei 'bootc|rpm_ostree|installation.py' || true"
 
-          echo "=== Bootc progress support ==="
-          sudo podman run --rm \
-            localhost/kokoplay-iso-installer:latest \
-            bootc switch --help
+          echo "=== Files from Anaconda image dependencies ==="
+          sudo podman run --rm "$IMAGE" \
+            bash -c "rpm -ql anaconda-install-img-deps | grep -Ei 'bootc|rpm_ostree|installation.py' || true"
 
-          echo "=== Bootc install options ==="
-          sudo podman run --rm \
-            localhost/kokoplay-iso-installer:latest \
-            bootc install to-filesystem --help
+          echo "=== Find bootc installation implementation ==="
+          sudo podman run --rm "$IMAGE" \
+            bash -c "grep -R -n -E 'DeployBootcTask|_parse_bootc_output|bootc install to-filesystem' /usr/lib/python*/site-packages /usr/lib64/python*/site-packages 2>/dev/null || true"
 
-          echo "=== Bootc progress documentation ==="
-          sudo podman run --rm \
-            localhost/kokoplay-iso-installer:latest \
-            bash -c "zcat /usr/share/man/man7/bootc-experimental-progress-fd.7.gz"
-            
 
       - name: Generate SHA256 checksums
         shell: bash
