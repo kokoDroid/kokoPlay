@@ -176,24 +176,25 @@ jobs:
               --output-dir /output \
               bootc-generic-iso
               
-      - name: Inspect installer package versions
+      - name: Inspect Anaconda bootc implementation
         shell: bash
         run: |
           set -euo pipefail
 
+          echo "=== Installed packages ==="
           sudo podman run --rm \
             localhost/kokoplay-iso-installer:latest \
-            rpm -q \
-              anaconda \
-              anaconda-install-img-deps \
-              bootc \
-              pykickstart
+            rpm -qa | grep -Ei 'anaconda|bootc|kickstart' | sort
 
-          echo "=== Anaconda bootc configuration ==="
-
+          echo "=== Anaconda bootc-related files ==="
           sudo podman run --rm \
             localhost/kokoplay-iso-installer:latest \
-            rpm -ql anaconda | grep -Ei 'bootc|kickstart'
+            bash -c "rpm -ql anaconda | grep -Ei 'bootc|kickstart' || true"
+
+          echo "=== Bootc progress support ==="
+          sudo podman run --rm \
+            localhost/kokoplay-iso-installer:latest \
+            bootc switch --help
 
       - name: Generate SHA256 checksums
         shell: bash
