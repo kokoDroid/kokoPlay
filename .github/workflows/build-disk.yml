@@ -196,6 +196,17 @@ jobs:
             localhost/kokoplay-iso-installer:latest \
             bootc switch --help
 
+          echo "=== Bootc install options ==="
+          sudo podman run --rm \
+            localhost/kokoplay-iso-installer:latest \
+            bootc install to-filesystem --help
+
+          echo "=== Bootc progress documentation ==="
+          sudo podman run --rm \
+            localhost/kokoplay-iso-installer:latest \
+            bash -c "zcat /usr/share/man/man7/bootc-experimental-progress-fd.7.gz"
+            
+
       - name: Generate SHA256 checksums
         shell: bash
         run: |
