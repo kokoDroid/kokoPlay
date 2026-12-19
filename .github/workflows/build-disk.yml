@@ -175,6 +175,25 @@ jobs:
               --bootc-default-fs btrfs \
               --output-dir /output \
               bootc-generic-iso
+              
+      - name: Inspect installer package versions
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          sudo podman run --rm \
+            localhost/kokoplay-iso-installer:latest \
+            rpm -q \
+              anaconda \
+              anaconda-install-img-deps \
+              bootc \
+              pykickstart
+
+          echo "=== Anaconda bootc configuration ==="
+
+          sudo podman run --rm \
+            localhost/kokoplay-iso-installer:latest \
+            rpm -ql anaconda | grep -Ei 'bootc|kickstart'
 
       - name: Generate SHA256 checksums
         shell: bash
